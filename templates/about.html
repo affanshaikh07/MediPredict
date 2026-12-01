@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}About &amp; How It Works | MediPredict{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <span class="badge badge-teal">System Architecture &amp; Technical Overview</span>
+    <h1>About &amp; How It Works</h1>
+    <p class="page-lead">
+      A transparent explanation of MediPredict's purpose, request workflow, actual technologies used,
+      machine learning pipeline distinction, cloud readiness, and medical limitations.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid-2">
+    <article class="card">
+      <h2>Project Introduction &amp; Objectives</h2>
+      <p style="margin-block-start: 0.75rem;">
+        MediPredict is a Python and Flask web platform created as an academic MCA project to organize
+        symptom-to-condition lookup into a clean, accessible experience. Instead of unstructured web searches,
+        users receive structured information—possible condition, documented causes, preventive precautions,
+        and medicine reference entries—sourced directly from the project dataset.
+      </p>
+      <h3 style="font-size: 1rem; margin-block-start: 1rem;">Project Objectives</h3>
+      <ul class="clean-list" style="margin-block-start: 0.5rem;">
+        <li>Provide a connected multi-page Flask web interface for symptom lookup and condition browsing.</li>
+        <li>Preserve reliable CSV-based symptom matching via a RESTful JSON API (<code>/predict</code>).</li>
+        <li>Present causes, precautions, and medicine reference notes clearly with strong medical safety disclaimers.</li>
+        <li><strong>Dataset Scope:</strong> {{ stats.total_records }} records across {{ stats.total_diseases }} conditions and {{ stats.unique_symptoms }} unique symptom terms.</li>
+      </ul>
+    </article>
+
+    <article class="card">
+      <h2>How the System Works</h2>
+      <p style="margin-block-start: 0.75rem; margin-block-end: 1rem;">
+        Every symptom query moves cleanly through the connected web architecture:
+      </p>
+      <div class="workflow-flow" aria-label="System workflow">
+        <span class="workflow-node">User Input</span>
+        <span class="workflow-arrow" aria-hidden="true">&rarr;</span>
+        <span class="workflow-node">Frontend (HTML/CSS/JS)</span>
+        <span class="workflow-arrow" aria-hidden="true">&rarr;</span>
+        <span class="workflow-node">Flask Backend (/predict)</span>
+        <span class="workflow-arrow" aria-hidden="true">&rarr;</span>
+        <span class="workflow-node">Symptom Matching</span>
+        <span class="workflow-arrow" aria-hidden="true">&rarr;</span>
+        <span class="workflow-node">CSV Dataset</span>
+        <span class="workflow-arrow" aria-hidden="true">&rarr;</span>
+        <span class="workflow-node">Results Display</span>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section section-white">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Technologies Used</h2>
+        <p class="section-subtitle">Technologies genuinely implemented across the MediPredict codebase.</p>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <article class="card">
+        <h3>HTML5 &amp; CSS3</h3>
+        <p style="margin-block-start: 0.45rem;">Semantic landmarks, Jinja2 template inheritance, responsive Grid/Flexbox, and native <code>&lt;dialog&gt;</code> &amp; Popover UI.</p>
+      </article>
+      <article class="card">
+        <h3>JavaScript (Fetch API)</h3>
+        <p style="margin-block-start: 0.45rem;">Asynchronous <code>/predict</code> and <code>/api/diseases</code> requests, chip management, live search, and accessible DOM updates.</p>
+      </article>
+      <article class="card">
+        <h3>Python &amp; Flask</h3>
+        <p style="margin-block-start: 0.45rem;">Flask web server, Flask-CORS, RESTful JSON endpoints, <code>/health</code> probe, and production WSGI entry point.</p>
+      </article>
+      <article class="card">
+        <h3>Pandas &amp; CSV Dataset</h3>
+        <p style="margin-block-start: 0.45rem;">Reads and indexes <code>disease_symptom_data.csv</code> (with optional Amazon S3 loader via <code>boto3</code>).</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title" style="margin-block-end: 1rem;">Machine Learning Information</h2>
+    <div class="alert-banner alert-info" style="margin-block-end: 1.5rem;">
+      <div>
+        <strong>Important Implementation Note:</strong> MediPredict includes a separate offline machine-learning training
+        pipeline in <code>train_model.py</code>, while the live <code>/predict</code> endpoint currently uses
+        <strong>CSV-based set-subset symptom matching</strong>.
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <article class="card">
+        <h3>Live Prediction Endpoint (<code>/predict</code>)</h3>
+        <ul class="clean-list" style="margin-block-start: 0.75rem;">
+          <li>Implemented in <code>app.py</code> and <code>services/dataset_service.py</code>.</li>
+          <li>Normalizes entered symptoms into a lowercase set and checks subset membership against dataset rows.</li>
+          <li>Returns exact disease, causes, precautions, and medicine reference entries from the CSV.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>Separate Offline ML Pipeline (<code>train_model.py</code>)</h3>
+        <ul class="clean-list" style="margin-block-start: 0.75rem;">
+          <li>Uses <code>CountVectorizer</code>, <code>LabelEncoder</code>, and <code>RandomForestClassifier</code> (Scikit-learn).</li>
+          <li>Evaluates with train/test split, <code>GridSearchCV</code>, 5-fold cross-validation, and confusion matrix.</li>
+          <li>Saves offline artifacts (<code>random_forest_model.pkl</code>, <code>vectorizer.pkl</code>, <code>label_encoder.pkl</code>) using Joblib.</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-white">
+  <div class="container">
+    <h2 class="section-title" style="margin-block-end: 0.75rem;">Backend Architecture &amp; Cloud Computing Implementation</h2>
+    <p class="section-subtitle">
+      Active dataset source: <strong>{{ stats.storage.active_source }}</strong> (provider label: <code>{{ cloud_provider }}</code>).
+    </p>
+
+    <pre class="arch-diagram" aria-label="MediPredict architecture diagram">
+[ User Browser ] --(HTTPS)--> [ Flask + WSGI (Gunicorn / Waitress) ] --(DatasetService)--> [ Local CSV or Amazon S3 ]</pre>
+
+    <div class="grid-3" style="margin-block-start: 1.5rem;">
+      <article class="card">
+        <h3>Backend &amp; Dataset Architecture</h3>
+        <ul class="clean-list" style="margin-block-start: 0.75rem;">
+          <li><strong>App Factory:</strong> <code>app.py</code> exposes HTML routes, <code>/predict</code>, <code>/api/diseases</code>, <code>/api/symptoms</code>, <code>/api/stats</code>, and <code>/health</code>.</li>
+          <li><strong>Dataset Service:</strong> <code>services/dataset_service.py</code> loads and indexes <code>disease_symptom_data.csv</code> ({{ stats.total_records }} rows, {{ stats.total_diseases }} conditions).</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>Cloud Computing Implementation</h3>
+        <ul class="clean-list" style="margin-block-start: 0.75rem;">
+          <li><strong>Production WSGI &amp; Containers:</strong> <code>wsgi.py</code>, <code>Procfile</code>, <code>render.yaml</code>, and <code>Dockerfile</code>.</li>
+          <li><strong>Cloud Storage &amp; Probes:</strong> Amazon S3 loader via <code>boto3</code> with local fallback, env-var config (<code>config.py</code>), and <code>/health</code> endpoint.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>Current Limitations</h3>
+        <ul class="clean-list" style="margin-block-start: 0.75rem;">
+          <li>Limited dataset coverage ({{ stats.total_diseases }} conditions across {{ stats.total_records }} records).</li>
+          <li>Educational use only; not clinically validated.</li>
+          <li>Not a replacement for qualified medical professionals.</li>
+          <li>Results may not represent a user's actual medical condition.</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="hero-actions" style="margin-block-start: 1.5rem;">
+      <a class="btn btn-primary btn-sm" href="{{ url_for('symptom_checker') }}">Open Symptom Checker</a>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('disease_guide') }}">Open Disease Guide</a>
+    </div>
+
+    <div class="alert-banner alert-warning" style="margin-block-start: 1.5rem;" role="note">
+      <div>
+        <strong>Medical Disclaimer:</strong> MediPredict is strictly an academic healthcare information project. Do not
+        rely on it for diagnosis, clinical decisions, or medication changes. Always consult a licensed medical professional.
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

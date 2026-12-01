@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Symptom Checker | MediPredict{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <span class="badge badge-teal">Interactive Dataset Symptom Matching</span>
+    <h1>Symptom Checker</h1>
+    <p class="page-lead">
+      Enter comma-separated symptoms, choose from live autocomplete suggestions, or tap supported symptoms on the right
+      to retrieve matching health information.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container checker-grid">
+    <div style="display: grid; gap: 1.5rem;">
+      <div class="card">
+        <form id="symptom-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="symptom-input">
+              Enter or select your symptoms <span aria-hidden="true">*</span>
+            </label>
+            <span id="symptom-hint" class="form-hint">
+              Separate multiple symptoms with commas (e.g., Fever, Cough, Sore Throat) or pick suggestions to add chips.
+            </span>
+
+            <div class="input-row">
+              <input
+                id="symptom-input"
+                name="symptoms"
+                type="text"
+                class="text-input"
+                placeholder="Type a symptom (e.g., Fever, Headache, Joint Pain)"
+                autocomplete="off"
+                autocorrect="off"
+                spellcheck="false"
+                aria-describedby="symptom-hint"
+                aria-autocomplete="list"
+                aria-controls="symptom-suggestions"
+                aria-expanded="false"
+                required
+              >
+              <button type="button" id="add-chip-btn" class="btn btn-secondary">
+                Add Symptom
+              </button>
+            </div>
+
+            <ul id="symptom-suggestions" class="suggestions-list" role="listbox" aria-label="Symptom suggestions" hidden></ul>
+          </div>
+
+          <div id="chips-header" class="chips-header" hidden>
+            <span class="form-hint" style="font-weight: 600;">Selected symptoms:</span>
+            <button type="button" id="clear-chips-btn" class="btn btn-ghost btn-sm">Clear Selected</button>
+          </div>
+          <div id="selected-chips" class="chips-container" aria-label="Selected symptom chips"></div>
+
+          <div class="quick-examples">
+            <span class="form-hint" style="font-weight: 600;">Quick examples:</span>
+            {% for combo in symptoms_data.combinations[:4] %}
+            <button type="button" class="example-btn" data-example="{{ combo }}">{{ combo }}</button>
+            {% endfor %}
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="submit-btn" class="btn btn-primary">
+              Analyze Symptoms
+            </button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">
+              Reset / Start Again
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div id="loading-indicator" class="loading-box" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Analyzing symptoms against dataset records...</span>
+      </div>
+
+      <div id="error-banner" class="alert-banner alert-error" role="alert" hidden>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-block-start: 2px;" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <div>
+          <strong>No Match or Input Notice</strong>
+          <p id="error-message" style="margin-block-start: 0.25rem;"></p>
+        </div>
+      </div>
+
+      <section id="result-panel" class="card result-panel" aria-live="polite" aria-labelledby="result-disease-heading" hidden>
+        <div class="result-header">
+          <div>
+            <span class="badge badge-teal">Preliminary Dataset Match &mdash; Not a Confirmed Diagnosis</span>
+            <h2 id="result-disease-heading" class="result-disease" style="margin-block-start: 0.5rem;"></h2>
+          </div>
+          <a id="guide-link" class="btn btn-secondary btn-sm" href="{{ url_for('disease_guide') }}">
+            Open in Disease Guide
+          </a>
+        </div>
+
+        <div style="margin-block-end: 1.25rem;">
+          <span class="form-hint" style="font-weight: 600;">Matched symptoms from dataset:</span>
+          <div id="matched-symptoms-list" class="disease-card-meta" style="margin-block-start: 0.5rem;"></div>
+        </div>
+
+        <div class="grid-3">
+          <div class="info-block">
+            <h3>Possible Causes</h3>
+            <p id="result-causes"></p>
+          </div>
+          <div class="info-block">
+            <h3>Precautions</h3>
+            <p id="result-precautions"></p>
+          </div>
+          <div class="info-block">
+            <h3>Medicine-Related Information</h3>
+            <p id="result-medicines"></p>
+            <p class="form-hint" style="font-size: 0.8rem; margin-block-start: 0.5rem;">
+              Dataset reference only &mdash; not a medical prescription.
+            </p>
+          </div>
+        </div>
+
+        <div class="alert-banner alert-warning" style="margin-block-start: 1.25rem;" role="note">
+          <div>
+            <strong>Disclaimer:</strong> This result is retrieved from an educational dataset and is not a confirmed medical
+            diagnosis. Consult a qualified doctor before taking or modifying any medicine.
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside style="display: grid; gap: 1.25rem;" aria-label="Supported symptoms library">
+      <div class="card">
+        <h2 style="font-size: 1.15rem;">Supported Dataset Symptoms ({{ stats.unique_symptoms }})</h2>
+        <p class="form-hint" style="margin-block-start: 0.35rem;">
+          Tap any symptom below to add it directly to your check.
+        </p>
+        <div class="symptom-picker-grid">
+          {% for sym in symptoms_data.symptoms %}
+          <button type="button" class="symptom-pill-btn" data-add-symptom="{{ sym }}">+ {{ sym }}</button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="alert-banner alert-info" role="note">
+        <div>
+          <strong>Need to browse all conditions?</strong>
+          <p style="margin-block-start: 0.25rem; font-size: 0.92rem;">
+            Visit the <a href="{{ url_for('disease_guide') }}">Disease Guide</a> to search all {{ stats.total_diseases }} covered conditions directly.
+          </p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script id="initial-symptoms-data" type="application/json">{{ symptoms_data | tojson }}</script>
+<script src="{{ url_for('static', filename='js/symptom-checker.js') }}" defer></script>
+{% endblock %}

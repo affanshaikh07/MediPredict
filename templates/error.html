@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}{{ status_code }} - {{ error_title }} | MediPredict{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="card" style="max-inline-size: 36rem; margin-inline: auto; text-align: center;">
+      <span class="badge badge-warning">HTTP {{ status_code }}</span>
+      <h1 style="margin-block-start: 0.75rem;">{{ error_title }}</h1>
+      <p class="page-lead" style="margin-inline: auto;">{{ error_message }}</p>
+      <div class="hero-actions" style="justify-content: center;">
+        <a class="btn btn-primary" href="{{ url_for('home') }}">Go to Home</a>
+        <a class="btn btn-secondary" href="{{ url_for('symptom_checker') }}">Open Symptom Checker</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

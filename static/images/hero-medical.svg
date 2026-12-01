@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 320" fill="none" role="img" aria-label="MediPredict Healthcare Technology Illustration">
+  <rect width="420" height="320" rx="20" fill="#F5F8FC"/>
+  <circle cx="348" cy="64" r="46" fill="#CCFBF1" opacity="0.7"/>
+  <circle cx="72" cy="264" r="36" fill="#DBEAFE" opacity="0.8"/>
+
+  <!-- Main Card -->
+  <rect x="34" y="34" width="352" height="252" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+
+  <!-- Top Bar -->
+  <rect x="34" y="34" width="352" height="46" rx="16" fill="#10243A"/>
+  <rect x="34" y="64" width="352" height="16" fill="#10243A"/>
+  <circle cx="58" cy="57" r="6" fill="#0D9488"/>
+  <rect x="74" y="51" width="110" height="12" rx="6" fill="#FFFFFF" opacity="0.9"/>
+  <rect x="296" y="49" width="72" height="16" rx="8" fill="#0D9488"/>
+
+  <!-- Medical Shield Badge -->
+  <rect x="54" y="98" width="52" height="52" rx="12" fill="#CCFBF1"/>
+  <path d="M80 110v28M66 124h28" stroke="#0D9488" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- Condition Title Placeholder -->
+  <rect x="122" y="102" width="152" height="14" rx="7" fill="#10243A"/>
+  <rect x="122" y="124" width="214" height="10" rx="5" fill="#94A3B8"/>
+  <rect x="122" y="140" width="170" height="10" rx="5" fill="#CBD5E1"/>
+
+  <!-- Pulse Waveform -->
+  <rect x="54" y="168" width="312" height="44" rx="10" fill="#F5F8FC" stroke="#E2E8F0" stroke-width="1.5"/>
+  <path d="M68 190h56l14-16 18 30 16-24 12 10h168" stroke="#0D9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Advisory Pills -->
+  <rect x="54" y="226" width="96" height="40" rx="10" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.5"/>
+  <rect x="66" y="236" width="48" height="8" rx="4" fill="#0D9488"/>
+  <rect x="66" y="250" width="72" height="6" rx="3" fill="#64748B" opacity="0.6"/>
+
+  <rect x="162" y="226" width="96" height="40" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
+  <rect x="174" y="236" width="52" height="8" rx="4" fill="#10243A"/>
+  <rect x="174" y="250" width="70" height="6" rx="3" fill="#64748B" opacity="0.6"/>
+
+  <rect x="270" y="226" width="96" height="40" rx="10" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.5"/>
+  <rect x="282" y="236" width="56" height="8" rx="4" fill="#B45309"/>
+  <rect x="282" y="250" width="68" height="6" rx="3" fill="#64748B" opacity="0.6"/>
+</svg>

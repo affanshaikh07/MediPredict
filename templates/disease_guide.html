@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Disease Guide | MediPredict{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <span class="badge badge-teal">Health Information Library</span>
+    <h1>Disease Guide</h1>
+    <p class="page-lead">
+      Search and explore all {{ stats.total_diseases }} medical conditions documented in the MediPredict CSV dataset.
+      Filter by symptom or open any condition card for complete causes, precautions, and medicine reference notes.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="card" style="margin-block-end: 1.5rem;">
+      <search>
+        <form id="guide-filter-form" class="filter-bar" role="search">
+          <div class="form-group">
+            <label class="form-label" for="disease-search">Search diseases or keywords</label>
+            <input
+              id="disease-search"
+              name="q"
+              type="search"
+              class="text-input"
+              placeholder="Search by disease, cause, or precaution (e.g., Dengue, Allergy)"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="symptom-filter">Filter by symptom</label>
+            <select id="symptom-filter" name="symptom" class="select-input">
+              <option value="">All Symptoms ({{ stats.unique_symptoms }})</option>
+              {% for sym in symptoms_data.symptoms %}
+              <option value="{{ sym }}">{{ sym }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <button type="button" id="clear-filters-btn" class="btn btn-secondary">
+            Clear Search
+          </button>
+        </form>
+      </search>
+    </div>
+
+    {% set diseases_list = diseases if diseases is defined else [] %}
+    <p id="guide-status" class="form-hint" aria-live="polite" style="margin-block-end: 1.25rem; font-weight: 600;">
+      Showing {{ diseases_list | length }} conditions from dataset.
+    </p>
+
+    <div id="guide-error-banner" class="alert-banner alert-error" role="alert" style="margin-block-end: 1.5rem;" hidden>
+      <div>
+        <strong>Could not load Disease Guide</strong>
+        <p id="guide-error-message" style="margin-block-start: 0.25rem;"></p>
+      </div>
+    </div>
+
+    <div id="disease-grid" class="grid-3">
+      {% for entry in diseases_list %}
+      <article class="card card-interactive">
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+            <h2 style="font-size: 1.25rem;">{{ entry.disease }}</h2>
+            <span class="badge badge-navy">{{ entry.record_count }} rows</span>
+          </div>
+          <div class="disease-card-meta" style="margin-block-start: 0.75rem;">
+            {% for sym in entry.symptoms %}
+            <span class="tag">{{ sym }}</span>
+            {% endfor %}
+          </div>
+          <p style="margin-block-start: 0.875rem; font-size: 0.9375rem;"><strong>Causes:</strong> {{ entry.causes }}</p>
+          <p style="margin-block-start: 0.4rem; font-size: 0.9375rem;"><strong>Precautions:</strong> {{ entry.precautions }}</p>
+        </div>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary btn-sm" data-disease-name="{{ entry.disease }}" aria-label="View full details for {{ entry.disease }}">
+            View Details
+          </button>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <div id="guide-empty-state" class="card empty-state" style="text-align: center; padding: 2.5rem 1.5rem;" hidden>
+      <h2>No Matching Conditions Found</h2>
+      <p class="page-lead" style="margin-inline: auto;">
+        No diseases in the dataset matched your current search or symptom filter.
+      </p>
+      <div style="margin-block-start: 1.25rem;">
+        <button type="button" id="empty-reset-btn" class="btn btn-primary">Clear Search &amp; Filters</button>
+      </div>
+    </div>
+
+    <div class="alert-banner alert-warning" style="margin-block-start: 2rem;" role="note">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-block-start: 2px;" aria-hidden="true">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <div>
+        <strong>Medical Disclaimer:</strong> All disease descriptions, precautions, and medicine-related notes come directly
+        from the MediPredict CSV dataset for academic reference. Consult a licensed physician for diagnosis or treatment.
+      </div>
+    </div>
+  </div>
+</section>
+
+<dialog id="disease-detail-dialog" class="detail-dialog" closedby="any" aria-labelledby="dialog-disease-title">
+  <div class="dialog-inner">
+    <div class="dialog-top">
+      <div>
+        <span id="dialog-record-badge" class="badge badge-navy"></span>
+        <h1 id="dialog-disease-title" style="font-size: 1.625rem; margin-block-start: 0.4rem;"></h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="btn btn-secondary btn-sm" aria-label="Close disease details">Close</button>
+      </form>
+    </div>
+
+    <div>
+      <h2 style="font-size: 1rem; color: var(--color-teal-dark); margin-block-end: 0.4rem;">Associated Symptoms</h2>
+      <div id="dialog-symptoms" class="disease-card-meta"></div>
+    </div>
+
+    <div class="info-block">
+      <h3>Possible Causes</h3>
+      <p id="dialog-causes"></p>
+    </div>
+
+    <div class="info-block">
+      <h3>Precautions</h3>
+      <p id="dialog-precautions"></p>
+    </div>
+
+    <div class="info-block">
+      <h3>Medicine-Related Information</h3>
+      <p id="dialog-medicines"></p>
+      <p class="form-hint" style="font-size: 0.8rem; margin-block-start: 0.375rem;">
+        Reference information from dataset only &mdash; not a medical prescription.
+      </p>
+    </div>
+
+    <div class="dialog-actions">
+      <a id="dialog-check-link" class="btn btn-primary btn-sm" href="{{ url_for('symptom_checker') }}">
+        Test in Symptom Checker
+      </a>
+      <form method="dialog">
+        <button type="submit" class="btn btn-secondary btn-sm">Done</button>
+      </form>
+    </div>
+  </div>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script id="initial-diseases-data" type="application/json">{{ (diseases if diseases is defined else []) | tojson }}</script>
+<script src="{{ url_for('static', filename='js/disease-guide.js') }}" defer></script>
+{% endblock %}

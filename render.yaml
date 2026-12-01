@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: medipredict-web
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: FLASK_ENV
+        value: production
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: CLOUD_PROVIDER
+        value: render
+      - key: DATASET_SOURCE
+        value: local
+      - key: ALLOW_S3_FALLBACK
+        value: "true"
+      - key: SECRET_KEY
+        generateValue: true

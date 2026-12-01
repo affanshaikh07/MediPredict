@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}MediPredict | Healthcare Information Platform{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}MediPredict provides preliminary disease-related information, causes, precautions, and medicine reference data based on entered symptoms.{% endblock %}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="{{ url_for('home') }}">
+        <span class="site-logo-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+        </span>
+        <span>MediPredict</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <button
+          class="menu-button"
+          type="button"
+          popovertarget="site-menu"
+          popovertargetaction="toggle"
+          aria-controls="site-menu"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+          <span>Menu</span>
+        </button>
+
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li>
+            <a class="nav-link" href="{{ url_for('home') }}" {% if active_page == 'home' %}aria-current="page"{% endif %}>Home</a>
+          </li>
+          <li>
+            <a class="nav-link" href="{{ url_for('symptom_checker') }}" {% if active_page == 'symptom_checker' %}aria-current="page"{% endif %}>Symptom Checker</a>
+          </li>
+          <li>
+            <a class="nav-link" href="{{ url_for('disease_guide') }}" {% if active_page == 'disease_guide' %}aria-current="page"{% endif %}>Disease Guide</a>
+          </li>
+          <li>
+            <a class="nav-link" href="{{ url_for('about') }}" {% if active_page == 'about' %}aria-current="page"{% endif %}>About</a>
+          </li>
+          <li class="nav-cta-item">
+            <a class="nav-cta-btn" href="{{ url_for('symptom_checker') }}">Check Your Symptoms</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-content" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h2>MediPredict</h2>
+          <p>
+            Intelligent Disease Prediction and Healthcare Advisory System.
+          </p>
+          <p style="margin-block-start: 0.6rem; font-size: 0.9rem;">
+            <strong>Technologies:</strong> Python, Flask, Jinja2, Pandas, HTML5, CSS3, JavaScript (Fetch API), and Cloud WSGI / S3 readiness.
+          </p>
+        </div>
+
+        <div>
+          <h3>Navigation</h3>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="{{ url_for('symptom_checker') }}">Symptom Checker</a></li>
+            <li><a href="{{ url_for('disease_guide') }}">Disease Guide</a></li>
+            <li><a href="{{ url_for('about') }}">About &amp; How It Works</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Resources &amp; Disclaimer</h3>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('health') }}">Service Health Status (JSON)</a></li>
+            <li><a href="{{ url_for('api_diseases') }}">Disease Catalog API (JSON)</a></li>
+          </ul>
+          <p style="margin-block-start: 0.75rem; font-size: 0.875rem;">
+            Educational use only. MediPredict is not a substitute for professional medical advice, diagnosis, or treatment.
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 MediPredict &mdash; Healthcare Information &amp; Advisory System</span>
+        <span>MCA Cloud Computing Project</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/nav.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

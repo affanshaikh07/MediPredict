@@ -1,0 +1,14 @@
+.git
+.env
+venv
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+Screenshot*.png
+*.docx
+MEDIPREDICT_COMPLETE_DOCUMENTATION.md
+MEDIPREDICT_PROJECT_SYNOPSIS.md
+make_docx.py
+tempCodeRunnerFile.py
+newfile.txt
